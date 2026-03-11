@@ -183,6 +183,4 @@ python -m ml_models.trainer --tickers AAPL GOOGL MSFT --period 2y --horizon 5
 
 ---
 
-## License
 
-MIT
