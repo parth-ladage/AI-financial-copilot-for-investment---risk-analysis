@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Global Styles ──────────────────────────────────────────── */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  background: #020617;
+  color: #f1f5f9;
+  overflow-x: hidden;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* ── Glass Card ─────────────────────────────────────────────── */
+
+@layer components {
+  .glass-card {
+    @apply bg-surface-800/60 backdrop-blur-xl border border-white/5
+           rounded-2xl shadow-xl shadow-black/20;
+  }
+
+  .glass-card-hover {
+    @apply glass-card transition-all duration-300
+           hover:border-primary-500/30 hover:shadow-primary-500/5
+           hover:translate-y-[-2px];
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary-400 via-primary-300 to-indigo-300
+           bg-clip-text text-transparent;
+  }
+
+  .stat-value {
+    @apply text-2xl font-bold font-mono tracking-tight;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium
+           text-surface-200/70 transition-all duration-200
+           hover:text-white hover:bg-white/5;
+  }
+
+  .nav-link-active {
+    @apply nav-link text-white bg-primary-600/20 border border-primary-500/20;
+  }
+
+  .btn-primary {
+    @apply px-5 py-2.5 bg-gradient-to-r from-primary-600 to-primary-500
+           text-white font-medium rounded-xl
+           shadow-lg shadow-primary-500/25
+           transition-all duration-200
+           hover:shadow-primary-500/40 hover:translate-y-[-1px]
+           active:translate-y-0;
+  }
+
+  .badge-gain {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
+           bg-gain/10 text-gain border border-gain/20;
+  }
+
+  .badge-loss {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
+           bg-loss/10 text-loss border border-loss/20;
+  }
+
+  .badge-neutral {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
+           bg-warning/10 text-warning border border-warning/20;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 bg-surface-800 border border-white/10
+           rounded-xl text-white placeholder-surface-200/40
+           focus:outline-none focus:border-primary-500/50 focus:ring-1 focus:ring-primary-500/30
+           transition-all duration-200;
+  }
+}
+
+/* ── Animated Background ────────────────────────────────────── */
+
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* ── Loading Skeleton ───────────────────────────────────────── */
+
+.skeleton {
+  @apply animate-pulse bg-surface-700/50 rounded-lg;
+}

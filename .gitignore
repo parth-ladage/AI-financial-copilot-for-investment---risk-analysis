@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+venv/
+.venv/
+env/
+
+# Environment
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+frontend/dashboard/dist/
+frontend/dashboard/.env
+
+# Models
+*.pkl
+*.joblib
+*.pt
+*.bin
+!*.bin.example
+
+# Data
+*.csv
+*.parquet
+data/
+
+# Docker
+docker-compose.override.yml
+
+# Logs
+*.log
+logs/
