@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.config import settings
 from backend.app.models.stock import StockPrice, StockFeature
 from backend.app.models.schemas import StockSummaryOut, StockFeatureOut, IngestionResponse
+from backend.app.pipelines.data_ingestion import fetch_data
 from backend.app.pipelines.feature_engineering import compute_features
 
 logger = logging.getLogger(__name__)
@@ -99,7 +100,7 @@ class StockService:
 
         for ticker in ticker_list:
             try:
-                df = yf.download(ticker, period=period, progress=False)
+                df = fetch_data(ticker, period)
                 if df.empty:
                     logger.warning(f"No data returned for {ticker}")
                     continue

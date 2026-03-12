@@ -1,16 +1,27 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
 } from 'recharts'
 import { ShieldAlert, Activity, Gauge } from 'lucide-react'
-import { fetchRiskMetrics } from '../api.js'
-
-const TICKERS = ['AAPL', 'GOOGL', 'MSFT', 'AMZN', 'TSLA']
+import { fetchRiskMetrics, fetchStocks } from '../api.js'
 
 export default function RiskAnalysis() {
-  const [selectedTicker, setSelectedTicker] = useState('AAPL')
+  const [selectedTicker, setSelectedTicker] = useState(null)
+
+  const { data: stocksData } = useQuery({
+    queryKey: ['stocks', 'all'],
+    queryFn: () => fetchStocks(),
+  })
+
+  const availableTickers = stocksData ? stocksData.map(s => s.ticker) : []
+
+  useEffect(() => {
+    if (availableTickers.length > 0 && !selectedTicker) {
+      setSelectedTicker(availableTickers[0])
+    }
+  }, [availableTickers, selectedTicker])
 
   const { data: risk, isLoading } = useQuery({
     queryKey: ['risk', selectedTicker],
@@ -35,17 +46,17 @@ export default function RiskAnalysis() {
   return (
     <div className="space-y-8 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col gap-6">
         <div>
-          <h1 className="text-3xl font-bold">
-            <span className="gradient-text">Risk Intelligence</span>
+          <h1 className="text-3xl font-bold tracking-tight">
+            <span className="gradient-text whitespace-nowrap">Risk Intelligence</span>
           </h1>
           <p className="text-surface-200/60 mt-1 text-sm">
             VaR, Sharpe, Monte Carlo & portfolio risk metrics
           </p>
         </div>
         <div className="flex gap-2 flex-wrap">
-          {TICKERS.map((t) => (
+          {availableTickers.map((t) => (
             <button
               key={t}
               onClick={() => setSelectedTicker(t)}

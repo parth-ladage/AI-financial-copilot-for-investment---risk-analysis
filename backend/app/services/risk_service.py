@@ -9,6 +9,7 @@ import numpy as np
 import yfinance as yf
 
 from backend.app.models.schemas import RiskMetricsOut
+from backend.app.pipelines.data_ingestion import fetch_data
 from risk_engine.var_calculator import historical_var, parametric_var
 from risk_engine.portfolio_risk import sharpe_ratio, sortino_ratio, max_drawdown, beta
 from risk_engine.monte_carlo import monte_carlo_simulation
@@ -21,7 +22,7 @@ class RiskService:
     async def compute_risk(self, ticker: str, period: str, simulations: int) -> RiskMetricsOut:
         """Compute all risk metrics for a single ticker."""
         try:
-            df = yf.download(ticker, period=period, progress=False)
+            df = fetch_data(ticker, period)
             if df.empty:
                 return RiskMetricsOut(ticker=ticker)
 
@@ -41,14 +42,17 @@ class RiskService:
             mdd = max_drawdown(closes)
 
             # Beta against S&P 500
-            sp500 = yf.download("^GSPC", period=period, progress=False)
+            sp500 = fetch_data("^GSPC", period)
             if isinstance(sp500.columns, pd.MultiIndex):
                 sp500.columns = sp500.columns.get_level_values(0)
-            sp500_closes = sp500["Close"].dropna().values.astype(float)
-            min_len = min(len(closes), len(sp500_closes))
-            stock_ret = np.diff(np.log(closes[-min_len:]))
-            market_ret = np.diff(np.log(sp500_closes[-min_len:]))
-            b = beta(stock_ret, market_ret)
+            sp500_closes = sp500["Close"].dropna().values.astype(float) if not sp500.empty else np.array([])
+            if len(sp500_closes) > 0 and len(closes) > 0:
+                min_len = min(len(closes), len(sp500_closes))
+                stock_ret = np.diff(np.log(closes[-min_len:]))
+                market_ret = np.diff(np.log(sp500_closes[-min_len:]))
+                b = beta(stock_ret, market_ret) if min_len > 1 else 0.0
+            else:
+                b = 0.0
 
             # Monte Carlo
             mc = monte_carlo_simulation(closes[-1], returns, simulations=simulations)
