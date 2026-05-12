@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE = import.meta.env.VITE_API_URL || ''
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 const api = axios.create({
   baseURL: `${API_BASE}/api`,
@@ -26,6 +26,30 @@ export const ingestStockData = (tickers, period = '1y', assetType = null) =>
 
 export const predictStock = (ticker, horizon = 5) =>
   api.get(`/stocks/${ticker}/predict?horizon=${horizon}`).then(r => r.data)
+
+export const trainStock = (ticker, horizon = 5) =>
+  api.post(`/stocks/${ticker}/train?horizon=${horizon}`).then(r => r.data)
+
+export const trainAllStocks = (horizon = 5) =>
+  api.post(`/stocks/train/all?horizon=${horizon}`).then(r => r.data)
+
+export const predictCrypto = (ticker, horizon = 5) =>
+  api.get(`/crypto/${ticker}/predict?horizon=${horizon}`).then(r => r.data)
+
+export const trainCrypto = (ticker, horizon = 5) =>
+  api.post(`/crypto/${ticker}/train?horizon=${horizon}`).then(r => r.data)
+
+export const trainAllCrypto = (horizon = 5) =>
+  api.post(`/crypto/train/all?horizon=${horizon}`).then(r => r.data)
+
+export const predictForex = (ticker, horizon = 5) =>
+  api.get(`/forex/${ticker}/predict?horizon=${horizon}`).then(r => r.data)
+
+export const trainForex = (ticker, horizon = 5) =>
+  api.post(`/forex/${ticker}/train?horizon=${horizon}`).then(r => r.data)
+
+export const trainAllForex = (horizon = 5) =>
+  api.post(`/forex/train/all?horizon=${horizon}`).then(r => r.data)
 
 // ── Risk ──────────────────────────────────────────────────────
 

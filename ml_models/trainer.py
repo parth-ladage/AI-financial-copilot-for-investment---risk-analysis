@@ -13,7 +13,7 @@ import logging
 import yfinance as yf
 import pandas as pd
 
-from ml_models.stock_predictor import StockPredictor
+from ml_models.predictor_factory import get_predictor_for_ticker
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -22,10 +22,10 @@ logger = logging.getLogger(__name__)
 def train_models(tickers: list[str], period: str = "2y", horizon: int = 5) -> dict:
     """Train prediction models for each ticker."""
     results = {}
-    predictor = StockPredictor()
 
     for ticker in tickers:
         logger.info(f"Training model for {ticker}...")
+        predictor = get_predictor_for_ticker(ticker)
         try:
             df = yf.download(ticker, period=period, progress=False)
             if isinstance(df.columns, pd.MultiIndex):

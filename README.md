@@ -155,9 +155,23 @@ python -m ml_models.trainer --tickers AAPL GOOGL MSFT --period 2y --horizon 5
 | Method | Endpoint                       | Description                             |
 | ------ | ------------------------------ | --------------------------------------- |
 | `GET`  | `/api/stocks`                  | List all tracked stocks                 |
-| `GET`  | `/api/stocks/{ticker}`         | Price history                           |
-| `POST` | `/api/stocks/ingest`           | Trigger data ingestion                  |
-| `GET`  | `/api/stocks/{ticker}/predict` | AI price prediction                     |
+| `GET`  | `/api/stocks/{ticker}`         | Stock price history                     |
+| `POST` | `/api/stocks/ingest`           | Trigger stock data ingestion            |
+| `GET`  | `/api/stocks/{ticker}/predict` | Predict stock prices                    |
+| `POST` | `/api/stocks/{ticker}/train`   | Train stock ML model                    |
+| `POST` | `/api/stocks/train/all`        | Bulk train all tracked stock models     |
+| `GET`  | `/api/crypto`                  | List all tracked crypto assets          |
+| `GET`  | `/api/crypto/{ticker}`         | Crypto price history                    |
+| `POST` | `/api/crypto/ingest`           | Trigger crypto data ingestion           |
+| `GET`  | `/api/crypto/{ticker}/predict` | Predict crypto prices                   |
+| `POST` | `/api/crypto/{ticker}/train`   | Train crypto ML model                   |
+| `POST` | `/api/crypto/train/all`        | Bulk train all tracked crypto models    |
+| `GET`  | `/api/forex`                   | List all tracked forex pairs            |
+| `GET`  | `/api/forex/{ticker}`          | Forex price history                     |
+| `POST` | `/api/forex/ingest`            | Trigger forex data ingestion            |
+| `GET`  | `/api/forex/{ticker}/predict`  | Predict forex prices                    |
+| `POST` | `/api/forex/{ticker}/train`    | Train forex ML model                    |
+| `POST` | `/api/forex/train/all`         | Bulk train all tracked forex models     |
 | `GET`  | `/api/risk/{ticker}`           | Risk metrics (VaR, Sharpe, Monte Carlo) |
 | `GET`  | `/api/sentiment/{ticker}`      | FinBERT sentiment analysis              |
 | `POST` | `/api/copilot/query`           | RAG copilot Q&A                         |

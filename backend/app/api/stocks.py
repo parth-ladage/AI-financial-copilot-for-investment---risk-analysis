@@ -71,7 +71,32 @@ async def ingest_stock_data(
 
 
 @router.get("/{ticker}/predict")
-async def predict_stock(ticker: str, horizon: int = Query(5, ge=1, le=30)):
-    """Return price prediction for the given horizon (days)."""
-    service = StockService()
+async def predict_stock(ticker: str, horizon: int = Query(5, ge=1, le=30), db: AsyncSession = Depends(get_db)):
+    """Predict future prices for ticker (stocks, crypto, forex)."""
+    service = StockService(db)
     return await service.predict(ticker.upper(), horizon)
+
+
+@router.post("/{ticker}/train")
+async def train_stock_model(ticker: str, horizon: int = Query(5, ge=1, le=30), db: AsyncSession = Depends(get_db)):
+    """Train ML model for ticker using historical data."""
+    service = StockService(db)
+    return await service.train(ticker.upper(), horizon)
+
+
+@router.post("/train/all")
+async def train_all_models(horizon: int = Query(5, ge=1, le=30), db: AsyncSession = Depends(get_db)):
+    """Train ML models for all tracked tickers."""
+    service = StockService(db)
+    tickers = service._tickers_for_type(None)  # All tickers
+    
+    results = {}
+    for ticker in tickers:
+        result = await service.train(ticker, horizon)
+        results[ticker] = result
+    
+    return {
+        "message": "Bulk training initiated",
+        "total_tickers": len(tickers),
+        "results": results,
+    }

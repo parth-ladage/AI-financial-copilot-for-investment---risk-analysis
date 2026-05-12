@@ -69,7 +69,7 @@ export default function Overview() {
   })
 
   // Build chart data from API response or fallback to demo
-  const chartData = chartHistory?.length
+  const chartData = Array.isArray(chartHistory) && chartHistory.length
     ? chartHistory.slice().reverse().map((d) => ({
         date: new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
         price: d.close,
@@ -77,7 +77,7 @@ export default function Overview() {
     : DEMO_CHART
 
   // Tickers for chart selector
-  const availableTickers = stocks?.length
+  const availableTickers = Array.isArray(stocks) && stocks.length
     ? stocks.map((s) => s.ticker)
     : ['AAPL', 'GOOGL', 'MSFT', 'AMZN', 'TSLA', 'NVDA', 'META', 'JPM']
 

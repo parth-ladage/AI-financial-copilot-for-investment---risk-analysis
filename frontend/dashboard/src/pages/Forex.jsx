@@ -6,7 +6,7 @@ import {
 import {
   TrendingUp, TrendingDown, Activity, RefreshCw, Database, ArrowLeftRight,
 } from 'lucide-react'
-import { fetchStocks, fetchStockHistory, ingestStockData } from '../api.js'
+import { fetchStocks, fetchStockHistory, ingestStockData, predictForex } from '../api.js'
 
 const PAIR_LABELS = {
   'EURUSD=X': { name: 'EUR/USD', flag: '🇪🇺🇺🇸' },
@@ -30,6 +30,12 @@ export default function Forex() {
   const { data: chartHistory, isLoading: chartLoading } = useQuery({
     queryKey: ['stock-chart', chartTicker],
     queryFn: () => fetchStockHistory(chartTicker, 30),
+  })
+
+  const { data: prediction, isLoading: predictionLoading } = useQuery({
+    queryKey: ['forex-predict', chartTicker],
+    queryFn: () => predictForex(chartTicker, 5),
+    enabled: !!chartTicker,
   })
 
   const ingestMutation = useMutation({
@@ -203,6 +209,23 @@ export default function Forex() {
           </div>
         )}
       </div>
+
+      {prediction?.predictions?.length > 0 && (
+        <div className="glass-card p-6">
+          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+            <Activity className="w-5 h-5 text-emerald-400" />
+            AI Rate Prediction — {getPairInfo(chartTicker).name}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {prediction.predictions.map((item, index) => (
+              <div key={index} className="glass-card p-4 text-center">
+                <p className="text-xs text-surface-200/50 mb-1">Day {item.day}</p>
+                <p className="font-mono font-bold text-primary-300">{item.price.toFixed(4)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

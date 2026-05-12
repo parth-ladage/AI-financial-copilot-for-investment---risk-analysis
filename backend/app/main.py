@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.database import init_db
-from backend.app.api import stocks, risk, sentiment, copilot, alerts
+from backend.app.api import stocks, crypto, forex, risk, sentiment, copilot, alerts
 
 
 @asynccontextmanager
@@ -37,6 +37,8 @@ app.add_middleware(
 
 # ── Routers ────────────────────────────────────────────────────
 app.include_router(stocks.router, prefix="/api/stocks", tags=["Stocks"])
+app.include_router(crypto.router, prefix="/api/crypto", tags=["Crypto"])
+app.include_router(forex.router, prefix="/api/forex", tags=["Forex"])
 app.include_router(risk.router, prefix="/api/risk", tags=["Risk"])
 app.include_router(sentiment.router, prefix="/api/sentiment", tags=["Sentiment"])
 app.include_router(copilot.router, prefix="/api/copilot", tags=["Copilot"])

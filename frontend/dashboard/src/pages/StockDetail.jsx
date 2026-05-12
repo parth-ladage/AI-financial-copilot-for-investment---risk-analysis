@@ -104,10 +104,10 @@ export default function StockDetail() {
             AI Price Prediction ({prediction.horizon_days}-Day)
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            {prediction.predictions.map((price, i) => (
+            {prediction.predictions.map((entry, i) => (
               <div key={i} className="glass-card p-4 text-center">
-                <p className="text-xs text-surface-200/50 mb-1">Day {i + 1}</p>
-                <p className="font-mono font-bold text-primary-300">${price.toFixed(2)}</p>
+                <p className="text-xs text-surface-200/50 mb-1">Day {entry.day}</p>
+                <p className="font-mono font-bold text-primary-300">${entry.price.toFixed(2)}</p>
               </div>
             ))}
           </div>

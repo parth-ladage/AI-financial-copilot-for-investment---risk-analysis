@@ -125,24 +125,115 @@ class StockService:
             rows_inserted=total_rows,
         )
 
-    async def predict(self, ticker: str, horizon: int) -> dict:
-        """Load trained model and predict next N days."""
+    async def predict(self, ticker: str, horizon: int = 5) -> dict:
+        """
+        Predict future prices using trained ML model.
+        Falls back to baseline forecast if model not available.
+        """
         try:
-            from ml_models.stock_predictor import StockPredictor
-            predictor = StockPredictor()
-            predictor.load(ticker)
-            predictions = predictor.predict(ticker, horizon)
+            # Get the most recent historical data from database
+            result = await self.db.execute(
+                select(StockPrice)
+                .where(StockPrice.ticker == ticker)
+                .order_by(desc(StockPrice.date))
+                .limit(365)
+            )
+            rows = result.scalars().all()
+            rows = list(reversed(rows)) if rows else rows
+            
+            if not rows:
+                return {
+                    "ticker": ticker,
+                    "horizon_days": horizon,
+                    "predictions": [],
+                    "message": "No historical data found for ticker",
+                }
+            
+            # Convert to DataFrame format for predictor
+            df = pd.DataFrame([
+                {
+                    "Close": row.close,
+                    "High": row.high,
+                    "Low": row.low,
+                    "Open": row.open,
+                    "Volume": row.volume if row.volume is not None else 0,
+                }
+                for row in rows
+            ])
+            df.index = pd.DatetimeIndex([row.date for row in rows])
+            
+            from ml_models.predictor_factory import get_predictor_for_ticker
+            predictor = get_predictor_for_ticker(ticker)
+            predictions = predictor.predict(ticker, df, horizon)
+            
             return {
                 "ticker": ticker,
                 "horizon_days": horizon,
                 "predictions": predictions,
+                "last_price": predictor.last_price,
             }
-        except FileNotFoundError:
+        except Exception as e:
+            logger.error(f"Prediction failed for {ticker}: {e}")
             return {
                 "ticker": ticker,
                 "horizon_days": horizon,
                 "predictions": [],
-                "message": f"No trained model found for {ticker}. Run training first.",
+                "message": f"Prediction error: {str(e)}",
+            }
+
+    async def train(self, ticker: str, horizon: int = 5) -> dict:
+        """
+        Train ML model for a ticker using historical database data.
+        Supports stocks, crypto, and forex.
+        """
+        try:
+            # Get historical data
+            result = await self.db.execute(
+                select(StockPrice)
+                .where(StockPrice.ticker == ticker)
+                .order_by(StockPrice.date)
+            )
+            rows = result.scalars().all()
+            
+            if len(rows) < 100:
+                return {
+                    "success": False,
+                    "ticker": ticker,
+                    "message": f"Not enough data to train (need 100+, have {len(rows)})",
+                }
+            
+            # Convert to DataFrame
+            df = pd.DataFrame([
+                {
+                    "Close": row.close,
+                    "High": row.high,
+                    "Low": row.low,
+                    "Open": row.open,
+                    "Volume": row.volume or 0,
+                }
+                for row in rows
+            ])
+            df.index = pd.DatetimeIndex([row.date for row in rows])
+            
+            from ml_models.predictor_factory import get_predictor_for_ticker
+            predictor = get_predictor_for_ticker(ticker)
+            metrics = predictor.train(ticker, df, horizon)
+            
+            logger.info(f"Successfully trained model for {ticker}")
+            return {
+                "success": True,
+                "ticker": ticker,
+                "rows_used": len(rows),
+                "horizon_days": horizon,
+                "metrics": metrics,
+                "message": f"Model trained on {len(rows)} records",
+            }
+        except Exception as e:
+            logger.error(f"Training failed for {ticker}: {e}")
+            return {
+                "success": False,
+                "ticker": ticker,
+                "message": f"Training error: {str(e)}",
             }
 
     # ── Private ────────────────────────────────────────────────
