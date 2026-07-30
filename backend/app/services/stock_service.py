@@ -6,7 +6,7 @@ Supports stocks, cryptocurrencies, and forex pairs.
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import numpy as np
 import pandas as pd
@@ -100,7 +100,18 @@ class StockService:
 
         for ticker in ticker_list:
             try:
-                df = fetch_data(ticker, period)
+                # Determine the last date we have for this ticker and only fetch newer rows
+                result_max = await self.db.execute(
+                    select(func.max(StockPrice.date)).where(StockPrice.ticker == ticker)
+                )
+                last_date = result_max.scalar()
+                if last_date:
+                    # fetch from the day after the last stored date
+                    start = (last_date + timedelta(days=1)).isoformat()
+                else:
+                    start = None
+
+                df = fetch_data(ticker, period, start=start)
                 if df.empty:
                     logger.warning(f"No data returned for {ticker}")
                     continue
